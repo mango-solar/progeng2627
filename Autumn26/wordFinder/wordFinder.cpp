@@ -2,7 +2,7 @@
 #include <string>
 #include <vector>
 
-
+// searches a row and checks if a word is in that row
 bool checkRow(int col, std::string word, std::string line){
     int count = 0;
 
@@ -24,6 +24,7 @@ bool checkRow(int col, std::string word, std::string line){
     return false;
 }
 
+//searches a column and checks if a word is in that column
 bool checkCol(int row,int col, std::string word, const std::vector<std::string>& grid){
     int count = 0;
 
@@ -42,6 +43,7 @@ bool checkCol(int row,int col, std::string word, const std::vector<std::string>&
 
 }
 
+//searches whole grid for all occurences of a specific character and returns all its occurences rows and columns
 void findLetter(std::vector<int>& rows, std::vector<int>& cols, char letter,const std::vector<std::string>& grid){
     rows.clear();
     cols.clear();
@@ -56,6 +58,8 @@ void findLetter(std::vector<int>& rows, std::vector<int>& cols, char letter,cons
     }
 }
 
+//fils in the empty solution matrix
+//dir is a integer that tells direction row is filled, 1 = col based,0 = row based.
 void fillIn(std::vector<std::string>& grid,
             std::string word,
             int row,
@@ -82,6 +86,7 @@ void createSolution(const std::vector<std::string>& grid,
 {
     solved.clear();
     std::string line = "";
+    //initialises solution to have same size as the grid with all characters as hashtags
     for(int row = 0; row < grid.size(); row++){
         for(int col = 0; col < grid[0].size(); col++){
             line = line + "#";
@@ -90,16 +95,22 @@ void createSolution(const std::vector<std::string>& grid,
         line = "";
     }
 
+    //uses fillIn to replace any index thats not -1 on rows or cols as it's equivalent character in the word
     for(int index = 0; index < rows.size(); index++){
         fillIn(solved,words[index],rows[index],cols[index],dir[index]);
     }
 }
 
+//Checks starting letter of the instance of a word from row and col vectors
+//if words is in the grid return true else return false
 bool checkLetter(std::string word,const std::vector<int>& rows,const std::vector<int>& cols,
                  std::vector<int>& solRow, std::vector<int>& solCol,std::vector<int>& dir,
                  const std::vector<std::string>& grid)
 {
     bool pushed = false;
+    
+    //for each index of the first letter of a word, it uses check col and check row to find if its in the grid.
+    //dir is vector that tells you if the word is in a row or col so it's easier to fill it in in the solution
     for(int i = 0; i < rows.size(); i++){
         if(checkCol(rows[i],cols[i],word,grid)){
             solRow.push_back(rows[i]);
@@ -128,9 +139,12 @@ void find_words(
     std::vector<int> solRows,solCols,dir;
     bool pushed = false;
 
+    //first searches for all occurences of the first letter of each word on the board using find letter
+    //which is then returned to rows and cols
     for(int index = 0; index < words.size(); index++){
         findLetter(rows,cols,words[index][0],grid);
 
+        //If the word isn't int the grid then set row,column and dir solutions to -1 and add it to not found
         if(!checkLetter(words[index],rows,cols,solRows,solCols,dir,grid)){
             solRows.push_back(-1);
             solCols.push_back(-1);
@@ -149,7 +163,7 @@ int main(){
         "xappleg",
         "dzeazkm",
         "zwazzta",
-        "dxnqztn",
+        "dxnqztt",
         "qyueytg",
         "pythtyo"
     };
@@ -164,11 +178,11 @@ int main(){
         "#apple#",
         "##e###m",
         "##a###a",
-        "##n###n",
+        "##n####",
         "##u###g",
         "##t###o"};
 
-    std::vector<std::string> expected_not_found = {"bot", "cinnamon"};
+    std::vector<std::string> expected_not_found = {"bot","mango", "cinnamon"};
 
     if((solution == expected_solution) && (not_found == expected_not_found) ){
         std::cout << "test passed" << std::endl;
